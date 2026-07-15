@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>OSRS Coin Slot Machine</title>
+<style>
+    body {
+        background: #1a1a1a;
+        color: #ffd700;
+        font-family: 'Trebuchet MS', sans-serif;
+        text-align: center;
+        padding-top: 40px;
+    }
+    .slot {
+        font-size: 48px;
+        padding: 20px;
+        border: 4px solid #ffd700;
+        width: 400px;
+        margin: 0 auto;
+        border-radius: 10px;
+        background: #000;
+    }
+    button {
+        margin-top: 30px;
+        font-size: 28px;
+        padding: 15px 40px;
+        background: #ffd700;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #e6c200;
+    }
+    #result {
+        margin-top: 30px;
+        font-size: 32px;
+        color: #ffffff;
+    }
+</style>
+</head>
+<body>
+
+<h1>OSRS Coin Slot Machine</h1>
+
+<div class="slot" id="slotDisplay">---</div>
+
+<button onclick="spin()">SPIN</button>
+
+<div id="result"></div>
+
+<script>
+    // Jackpot probability
+    const jackpotChance = 0.005; // 0.5%
+
+    // All other piles share 99.5% equally
+    const otherChance = (1 - jackpotChance) / 109;
+
+    // Coin piles
+    const piles = [
+        800000000, // jackpot
+        200000000,200000000,
+        100000000,100000000,100000000,
+        80000000,80000000,80000000,
+        70000000,70000000,70000000,
+        50000000,50000000,50000000,
+        30000000,30000000,30000000,30000000,30000000,
+        25000000,25000000,25000000,25000000,25000000,
+        ...Array(20).fill(20000000),
+        ...Array(25).fill(15000000),
+        ...Array(40).fill(10000000)
+    ];
+
+    // Build weighted table
+    const weights = [];
+    weights.push(jackpotChance); // jackpot weight
+    for (let i = 1; i < piles.length; i++) {
+        weights.push(otherChance);
+    }
+
+    function spin() {
+        let r = Math.random();
+        let cumulative = 0;
+
+        for (let i = 0; i < weights.length; i++) {
+            cumulative += weights[i];
+            if (r <= cumulative) {
+                document.getElementById("slotDisplay").innerText =
+                    piles[i].toLocaleString() + " gp";
+                
+                document.getElementById("result").innerText =
+                    (i === 0)
+                    ? "JACKPOT HIT!"
+                    : "You won " + piles[i].toLocaleString() + " gp!";
+                return;
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
